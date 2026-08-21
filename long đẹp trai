@@ -1,0 +1,52 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local flying = false
+local speed = 60
+local bodyVelocity
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MobileFly"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.fromOffset(120, 55)
+button.Position = UDim2.new(1, -140, 1, -90)
+button.Text = "FLY"
+button.TextScaled = true
+button.Parent = gui
+
+local function toggleFly()
+	local character = player.Character
+	if not character then return end
+
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+
+	flying = not flying
+	button.Text = flying and "STOP" or "FLY"
+
+	if flying then
+		bodyVelocity = Instance.new("BodyVelocity")
+		bodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+		bodyVelocity.Velocity = Vector3.zero
+		bodyVelocity.Parent = root
+
+		RunService.RenderStepped:Connect(function()
+			if not flying or not bodyVelocity.Parent then return end
+
+			local camera = workspace.CurrentCamera
+			bodyVelocity.Velocity = camera.CFrame.LookVector * speed
+		end)
+	else
+		if bodyVelocity then
+			bodyVelocity:Destroy()
+			bodyVelocity = nil
+		end
+	end
+end
+
+button.Activated:Connect(toggleFly)
